@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Data Engineering Transformation Assistant</title>
+    <!-- Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-primary: #38BDF8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border-color: #475569;
+            --code-bg: #0B0F19;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Layout Grid */
+        header {
+            background-color: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        header .logo-icon {
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, var(--accent-primary), #6366F1);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            background: linear-gradient(to right, #FFF, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            flex: 1;
+            min-height: calc(100vh - 65px);
+        }
+
+        /* Sidebar Styling */
+        sidebar {
+            background-color: rgba(15, 23, 42, 0.5);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--text-secondary);
+        }
+
+        /* Custom Ingestion Uploader */
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-primary);
+            background-color: rgba(56, 189, 248, 0.02);
+        }
+
+        .upload-icon {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), #4338CA);
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.625rem 1.25rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            margin-top: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Token Fields */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-primary);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 65px);
+        }
+
+        /* Search / Input Box */
+        .query-box-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .query-box {
+            position: relative;
+        }
+
+        .query-textarea {
+            width: 100%;
+            height: 100px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .query-textarea:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+        }
+
+        .query-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .query-submit-btn {
+            width: auto;
+            min-width: 180px;
+        }
+
+        /* Agent State Pipeline Visualizer */
+        .pipeline-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .pipeline-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .pipeline-progress-bar {
+            position: absolute;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--bg-tertiary);
+            z-index: 1;
+        }
+
+        .pipeline-progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), #6366F1);
+            transition: width 0.4s ease;
+        }
+
+        .step-bubble {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            z-index: 2;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step-bubble.active {
+            border-color: var(--accent-primary);
+            background-color: var(--bg-primary);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: scale(1.1);
+        }
+
+        .step-bubble.completed {
+            border-color: var(--success);
+            background-color: var(--success);
+            color: white;
+        }
+
+        .step-bubble::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: -24px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .step-bubble.active::after {
+            color: var(--accent-primary);
+        }
+
+        .step-bubble.completed::after {
+            color: var(--success);
+        }
+
+        /* Multi-tab Workspace */
+        .workspace-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: white;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Code Viewer Sub-tabs */
+        .code-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .code-tab-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .code-tab-btn.active {
+            background-color: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        /* Pre Code Block styling */
+        pre {
+            background-color: var(--code-bg);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #E2E8F0;
+            border: 1px solid var(--border-color);
+            max-height: 500px;
+        }
+
+        /* Log / Progress Trace Card */
+        .trace-log {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .log-row {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .log-row .log-header {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .log-row .log-body {
+            color: var(--text-primary);
+            white-space: pre-wrap;
+        }
+
+        /* Notification/Status alerts */
+        .status-alert {
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-alert.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-alert.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">Φ</div>
+            <h1>Clinical Data Engineering Transformation Assistant</h1>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary);">Local Host API Layer</div>
+    </header>
+
+    <div class="main-container">
+        <!-- Control Panel Sidebar -->
+        <sidebar>
+            <!-- STTM Parser Ingestion -->
+            <div>
+                <h3 class="section-title">1. Document Ingestion</h3>
+                <div class="card">
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📥</div>
+                        <span class="upload-label" id="fileLabel">Choose CSV, Excel, Word, or PDF</span>
+                        <input type="file" id="fileInput" class="file-input" accept=".csv,.xlsx,.xls,.docx,.pdf">
+                    </div>
+                    <button class="btn" style="margin-top: 0.75rem;" onclick="uploadFile()">Ingest Document</button>
+                    <div id="ingestAlert" class="status-alert"></div>
+                </div>
+            </div>
+
+            <!-- Model & Tokens config -->
+            <div>
+                <h3 class="section-title">2. API Configurations</h3>
+                <div class="card">
+                    <div class="input-group">
+                        <label for="providerSelect">Default Model Provider</label>
+                        <select id="providerSelect" class="form-control" onchange="toggleProviderFields()">
+                            <option value="openai">OpenAI (GPT-4o)</option>
+                            <option value="gemini">Google Gemini (Pro)</option>
+                            <option value="huggingface">Hugging Face Llama 3.1</option>
+                            <option value="local">Local Offline LLM (Qwen 0.5B)</option>
+                            <option value="ollama">Local Offline LLM (Ollama - Qwen)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group" id="openaiKeyGroup">
+                        <label for="openaiKey">OpenAI API Key</label>
+                        <input type="password" id="openaiKey" class="form-control" placeholder="sk-...">
+                    </div>
+
+                    <div class="input-group" id="geminiKeyGroup" style="display:none;">
+                        <label for="geminiKey">Gemini API Key</label>
+                        <input type="password" id="geminiKey" class="form-control" placeholder="AIzaSy...">
+                    </div>
+
+                    <div class="input-group" id="hfKeyGroup" style="display:none;">
+                        <label for="hfKey">Hugging Face Token</label>
+                        <input type="password" id="hfKey" class="form-control" placeholder="hf_...">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="modelName">Custom Model ID (Optional)</label>
+                        <input type="text" id="modelName" class="form-control" placeholder="e.g. gpt-4o, gemini-1.5-pro">
+                    </div>
+                </div>
+            </div>
+        </sidebar>
+
+        <!-- Main Workspace Area -->
+        <div class="workspace">
+            <!-- Query Formulation -->
+            <div class="query-box-container">
+                <h2 style="font-size: 1.1rem; color: var(--accent-primary);">Ask clinical conversion queries:</h2>
+                <div class="query-box">
+                    <textarea id="queryText" class="query-textarea" placeholder="e.g. Generate PySpark transformation for DM, calculate AGE, or explain STTM_DM_008..."></textarea>
+                </div>
+                <div class="query-actions">
+                    <button class="btn query-submit-btn" id="submitBtn" onclick="submitQuery()">Execute Multi-Agent Workflow</button>
+                </div>
+            </div>
+
+            <!-- Multi-Agent Pipeline steps visualizer -->
+            <div class="pipeline-card">
+                <h3 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Agent Execution Sequence</h3>
+                <div class="pipeline-steps">
+                    <div class="pipeline-progress-bar">
+                        <div class="pipeline-progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <div class="step-bubble" id="step-intent" data-label="Intent" title="Intent Classification">🎯</div>
+                    <div class="step-bubble" id="step-retrieval" data-label="RAG" title="Hybrid RAG Search">🔍</div>
+                    <div class="step-bubble" id="step-ontology" data-label="Ontology" title="Semantic Vocabulary Lookup">🏛️</div>
+                    <div class="step-bubble" id="step-knowledge" data-label="Lineage" title="Graph Traversal">🕸️</div>
+                    <div class="step-bubble" id="step-context" data-label="Context" title="Context Aggregation">📦</div>
+                    <div class="step-bubble" id="step-plan" data-label="Plan" title="Execution steps planner">📋</div>
+                    <div class="step-bubble" id="step-gen" data-label="Generator" title="Polyglot Code Generator">💻</div>
+                    <div class="step-bubble" id="step-val" data-label="Validator" title="Logic correctness checker">🛡️</div>
+                    <div class="step-bubble" id="step-qa" data-label="Tests & Docs" title="Generates unit tests & lineage specs">🚀</div>
+                </div>
+                <div id="statusText" style="text-align: center; font-size: 0.85rem; color: var(--text-secondary); margin-top: 1.5rem;">Pipeline Idle</div>
+            </div>
+
+            <!-- Results Output tabs -->
+            <div>
+                <div class="workspace-tabs">
+                    <button class="tab-btn active" onclick="switchTab('tab-code')">Generated Code</button>
+                    <button class="tab-btn" onclick="switchTab('tab-trace')">Agent Execution Trace</button>
+                    <button class="tab-btn" onclick="switchTab('tab-tests')">Unit Tests Suite</button>
+                    <button class="tab-btn" onclick="switchTab('tab-docs')">Technical Documentation</button>
+                </div>
+
+                <!-- Tab: Code -->
+                <div class="tab-content active" id="tab-code">
+                    <div class="code-tabs" id="codeSubTabs">
+                        <button class="code-tab-btn active" onclick="switchCodeLang('python')">Python</button>
+                        <button class="code-tab-btn" onclick="switchCodeLang('pyspark')">PySpark</button>
+                        <button class="code-tab-btn" onclick="switchCodeLang('java')">Java</button>
+                        <button class="code-tab-btn" onclick="switchCodeLang('sql')">SQL Snippet</button>
+                    </div>
+                    <div id="codeContainer">
+                        <pre><code id="codeBlock"># Generated code will appear here. Submit a query above...</code></pre>
+                    </div>
+                </div>
+
+                <!-- Tab: Trace -->
+                <div class="tab-content" id="tab-trace">
+                    <div class="trace-log" id="traceLogContainer">
+                        <div style="color: var(--text-secondary); text-align: center; margin-top: 2rem;">No trace history loaded. Run a query to capture pipeline outputs.</div>
+                    </div>
+                </div>
+
+                <!-- Tab: Tests -->
+                <div class="tab-content" id="tab-tests">
+                    <div class="code-tabs">
+                        <button class="code-tab-btn active" id="test-tab-pytest" onclick="switchTestLang('pytest')">PyTest</button>
+                        <button class="code-tab-btn" id="test-tab-junit" onclick="switchTestLang('junit')">JUnit (Java)</button>
+                    </div>
+                    <pre><code id="testCodeBlock"># Unit tests will appear here...</code></pre>
+                </div>
+
+                <!-- Tab: Docs -->
+                <div class="tab-content" id="tab-docs">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <h4 style="color: var(--accent-primary); margin-bottom: 0.5rem;">Transformation Specification</h4>
+                            <div id="docMarkdownBlock" style="white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; color: #E2E8F0; background-color: var(--code-bg); padding: 1rem; border-radius: 0.5rem; max-height: 500px; overflow-y: auto;">Technical pipeline documentation will render here...</div>
+                        </div>
+                        <div>
+                            <h4 style="color: var(--accent-primary); margin-bottom: 0.5rem;">Data Lineage (Mermaid Spec)</h4>
+                            <pre><code id="lineageBlock">Lineage diagram will render here...</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Track state outputs
+        let generatedCodes = {};
+        let generatedTests = {};
+
+        // Auto label upload input
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                document.getElementById('fileLabel').textContent = e.target.files[0].name;
+            }
+        });
+
+        function toggleProviderFields() {
+            const provider = document.getElementById('providerSelect').value;
+            document.getElementById('openaiKeyGroup').style.display = 'none';
+            document.getElementById('geminiKeyGroup').style.display = 'none';
+            document.getElementById('hfKeyGroup').style.display = 'none';
+            
+            if (provider === 'openai') {
+                document.getElementById('openaiKeyGroup').style.display = 'block';
+            } else if (provider === 'gemini') {
+                document.getElementById('geminiKeyGroup').style.display = 'block';
+            } else if (provider === 'huggingface') {
+                document.getElementById('hfKeyGroup').style.display = 'block';
+            }
+        }
+
+        // Upload CSV/Excel
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const alertBox = document.getElementById('ingestAlert');
+            
+            if (fileInput.files.length === 0) {
+                showAlert(alertBox, 'Please select an STTM mapping document first.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            showAlert(alertBox, 'Parsing document and indexing vector database/graphs...', 'warning');
+            
+            try {
+                const response = await fetch('/api/ingest', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    showAlert(alertBox, `Success! Ingested ${data.records_count} rules. Synchronization complete.`, 'success');
+                } else {
+                    showAlert(alertBox, `Error: ${data.detail || 'Ingestion failed.'}`, 'error');
+                }
+            } catch (err) {
+                showAlert(alertBox, `Network Error: ${err.message}`, 'error');
+            }
+        }
+
+        function showAlert(elem, msg, type) {
+            elem.textContent = msg;
+            elem.className = `status-alert ${type}`;
+            elem.style.display = 'block';
+        }
+
+        // Switch workspace tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(cont => cont.classList.remove('active'));
+            
+            const eventBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.toLowerCase().includes(tabId.replace('tab-', '')));
+            if (eventBtn) eventBtn.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function switchCodeLang(lang) {
+            document.querySelectorAll('#codeSubTabs .code-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = Array.from(document.querySelectorAll('#codeSubTabs .code-tab-btn')).find(b => b.textContent.toLowerCase().includes(lang));
+            if (activeBtn) activeBtn.classList.add('active');
+            
+            const code = generatedCodes[lang] || `# No transformations generated for ${lang}.`;
+            document.getElementById('codeBlock').textContent = code;
+        }
+
+        function switchTestLang(lang) {
+            document.querySelectorAll('#tab-tests .code-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`test-tab-${lang}`).classList.add('active');
+            
+            const code = generatedTests[lang] || `# No unit tests generated for ${lang}.`;
+            document.getElementById('testCodeBlock').textContent = code;
+        }
+
+        // Core run method
+        async function submitQuery() {
+            const queryText = document.getElementById('queryText').value.strip ? document.getElementById('queryText').value.strip() : document.getElementById('queryText').value;
+            if (!queryText) return;
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const provider = document.getElementById('providerSelect').value;
+            const openAiKey = document.getElementById('openaiKey').value;
+            const geminiKey = document.getElementById('geminiKey').value;
+            const hfKey = document.getElementById('hfKey').value;
+            const customModel = document.getElementById('modelName').value;
+            const statusText = document.getElementById('statusText');
+            
+            // Set buttons loading
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            resetPipeline();
+            
+            // Simulating steps execution with transitions
+            updatePipelineStep('intent', 'active', 10, 'Intent Agent: Parsing query entities...');
+            
+            let apiKey = '';
+            if (provider === 'openai') apiKey = openAiKey;
+            else if (provider === 'gemini') apiKey = geminiKey;
+            else if (provider === 'huggingface') apiKey = hfKey;
+            
+            const payload = {
+                query: queryText,
+                llm_provider: provider,
+                llm_model: customModel || null,
+                api_key: apiKey
+            };
+            
+            try {
+                // Background execution trace simulator
+                setTimeout(() => updatePipelineStep('retrieval', 'active', 25, 'Retrieval Agent: Running RAG & Vector Searches...'), 1500);
+                setTimeout(() => updatePipelineStep('ontology', 'active', 40, 'Ontology Agent: Resolving clinical standards vocabulary...'), 3000);
+                setTimeout(() => updatePipelineStep('knowledge', 'active', 55, 'Knowledge Graph Agent: Mapping schemas dependency lineages...'), 4500);
+                setTimeout(() => updatePipelineStep('context', 'active', 70, 'Context Agent: Compiling unified context...'), 6000);
+                setTimeout(() => updatePipelineStep('plan', 'active', 80, 'Planner Agent: Breaking pipeline into modular steps...'), 7500);
+                setTimeout(() => updatePipelineStep('gen', 'active', 90, 'Generator Agent: Compiling code implementations...'), 9000);
+                setTimeout(() => updatePipelineStep('val', 'active', 95, 'Validator Agent: Asserting validation rules...'), 10500);
+
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Update steps as complete
+                    completeAllSteps();
+                    statusText.textContent = 'Workflow finalized successfully.';
+                    
+                    // Store outputs
+                    generatedCodes = data.generated_code || {};
+                    generatedTests = data.unit_tests || {};
+                    
+                    // Render outputs
+                    // Pick first active language
+                    const activeLang = Object.keys(generatedCodes)[0] || 'python';
+                    switchCodeLang(activeLang);
+                    
+                    const activeTest = Object.keys(generatedTests)[0] || 'pytest';
+                    switchTestLang(activeTest);
+                    
+                    // Docs
+                    document.getElementById('docMarkdownBlock').textContent = data.documentation?.technical_doc || 'No specifications generated.';
+                    document.getElementById('lineageBlock').textContent = data.documentation?.data_lineage || 'No lineage graphic data.';
+                    
+                    // Trace
+                    renderTraceLogs(data);
+                    
+                    // Focus on code tab
+                    switchTab('tab-code');
+                } else {
+                    statusText.textContent = `Error: ${data.detail || 'Workflow execution failed.'}`;
+                    failPipeline();
+                }
+            } catch (err) {
+                statusText.textContent = `Network error: ${err.message}`;
+                failPipeline();
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Execute Multi-Agent Workflow';
+            }
+        }
+
+        function updatePipelineStep(stepId, state, pct, text) {
+            // Set all prior steps as completed
+            const stepOrder = ['intent', 'retrieval', 'ontology', 'knowledge', 'context', 'plan', 'gen', 'val', 'qa'];
+            const idx = stepOrder.indexOf(stepId);
+            
+            for (let i = 0; i < idx; i++) {
+                const bubble = document.getElementById(`step-${stepOrder[i]}`);
+                bubble.className = 'step-bubble completed';
+            }
+            
+            const currentBubble = document.getElementById(`step-${stepId}`);
+            currentBubble.className = `step-bubble ${state}`;
+            
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            document.getElementById('statusText').textContent = text;
+        }
+
+        function completeAllSteps() {
+            const bubbles = document.querySelectorAll('.step-bubble');
+            bubbles.forEach(b => b.className = 'step-bubble completed');
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function failPipeline() {
+            const bubbles = document.querySelectorAll('.step-bubble');
+            bubbles.forEach(b => {
+                if (!b.classList.contains('completed')) {
+                    b.style.borderColor = 'var(--error)';
+                    b.style.backgroundColor = 'var(--error)';
+                    b.style.color = 'white';
+                }
+            });
+            document.getElementById('progressFill').style.backgroundColor = 'var(--error)';
+        }
+
+        function resetPipeline() {
+            const bubbles = document.querySelectorAll('.step-bubble');
+            bubbles.forEach(b => {
+                b.className = 'step-bubble';
+                b.style.borderColor = '';
+                b.style.backgroundColor = '';
+                b.style.color = '';
+            });
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressFill').style.backgroundColor = '';
+        }
+
+        function renderTraceLogs(data) {
+            const traceContainer = document.getElementById('traceLogContainer');
+            traceContainer.innerHTML = ''; // Clear
+            
+            const logs = [
+                { header: "Intent Agent Output", body: JSON.stringify(data.intent, null, 2) },
+                { header: "Planner Agent Output", body: JSON.stringify(data.plan, null, 2) },
+                { header: "Validator Agent Output", body: JSON.stringify(data.validation, null, 2) },
+                { header: "Execution Pipeline Errors", body: JSON.stringify(data.errors, null, 2) }
+            ];
+            
+            logs.forEach(log => {
+                const row = document.createElement('div');
+                row.className = 'log-row';
+                row.innerHTML = `
+                    <div class="log-header">${log.header}</div>
+                    <div class="log-body">${log.body}</div>
+                `;
+                traceContainer.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
